@@ -560,6 +560,8 @@ export class PlayerController {
     this.cameraMode = 'isometric'; // 'isometric' | 'fps'
     this.fpsLook = { yaw: -Math.PI * 0.5, pitch: -0.04, bobOffset: 0 };
     this.flashlightOn = false;
+    this.virtualMove = { x: 0, y: 0, sprint: false };
+    this._fpsDragLook = { active: false, moved: false, lastX: 0, lastY: 0, pointerId: null };
 
     this._buildMesh();
     this._buildFlashlight();
@@ -651,6 +653,40 @@ export class PlayerController {
       }
     });
 
+    this.domElement.addEventListener('pointermove', (e) => {
+      if (
+        this.cameraMode !== 'fps' ||
+        GameState.get().runtime.uiModalOpen ||
+        document.pointerLockElement === this.domElement ||
+        !this._fpsDragLook.active ||
+        this._fpsDragLook.pointerId !== e.pointerId
+      ) {
+        return;
+      }
+      const dx = e.clientX - this._fpsDragLook.lastX;
+      const dy = e.clientY - this._fpsDragLook.lastY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        this._fpsDragLook.moved = true;
+      }
+      this._fpsDragLook.lastX = e.clientX;
+      this._fpsDragLook.lastY = e.clientY;
+      this.fpsLook.yaw -= dx * 0.0045;
+      this.fpsLook.pitch = Math.max(-1.32, Math.min(1.32, this.fpsLook.pitch - dy * 0.004));
+    });
+
+    const endDragLook = (e) => {
+      if (this._fpsDragLook.active && this._fpsDragLook.pointerId === e.pointerId) {
+        const wasTap = !this._fpsDragLook.moved;
+        this._fpsDragLook.active = false;
+        this._fpsDragLook.pointerId = null;
+        if (wasTap && this.cameraMode === 'fps' && !GameState.get().runtime.uiModalOpen) {
+          this._triggerCenterInteractable();
+        }
+      }
+    };
+    this.domElement.addEventListener('pointerup', endDragLook);
+    this.domElement.addEventListener('pointercancel', endDragLook);
+
     document.addEventListener('pointerlockchange', () => {
       EventBus.emit('camera:pointerlock', {
         locked: document.pointerLockElement === this.domElement,
@@ -663,20 +699,19 @@ export class PlayerController {
 
       if (this.cameraMode === 'fps') {
         if (document.pointerLockElement !== this.domElement) {
-          this.domElement.requestPointerLock?.();
+          // Try pointer lock safely, and simultaneously enable drag-to-look fallback for touch / iframes
+          if (e.pointerType !== 'touch') {
+            this._requestPointerLockSafe();
+          }
+          this._fpsDragLook.active = true;
+          this._fpsDragLook.moved = false;
+          this._fpsDragLook.lastX = e.clientX;
+          this._fpsDragLook.lastY = e.clientY;
+          this._fpsDragLook.pointerId = e.pointerId;
           return;
         }
         // In FPS pointer lock, left-click triggers centered looked-at interactable
-        const centerDef = this.interactables.raycastCenter();
-        if (centerDef) {
-          const dist = Math.hypot(
-            this.group.position.x - centerDef.position.x,
-            this.group.position.z - centerDef.position.z
-          );
-          if (dist <= centerDef.radius + 0.8) {
-            this.interactables.trigger(centerDef);
-          }
-        }
+        this._triggerCenterInteractable();
         return;
       }
 
@@ -718,6 +753,16 @@ export class PlayerController {
     });
     EventBus.on('camera:toggle_mode', () => this.toggleCameraMode());
     EventBus.on('player:toggle_flashlight', () => this.toggleFlashlight());
+    EventBus.on('input:virtual_move', ({ x = 0, y = 0, sprint = false }) => {
+      this.virtualMove.x = x;
+      this.virtualMove.y = y;
+      this.virtualMove.sprint = Boolean(sprint);
+      if (x !== 0 || y !== 0) {
+        this.clickTarget = null;
+        this.pendingInteractable = null;
+        this.clickMarker.visible = false;
+      }
+    });
 
     EventBus.on('state:loaded', (s) => {
       if (s.runtime && s.runtime.playerPos) {
@@ -734,17 +779,42 @@ export class PlayerController {
     });
   }
 
+  _requestPointerLockSafe() {
+    try {
+      const res = this.domElement.requestPointerLock?.();
+      if (res && typeof res.catch === 'function') {
+        res.catch(() => {});
+      }
+    } catch {
+      // Pointer lock unavailable (e.g. touch device or restricted iframe)
+    }
+  }
+
+  _triggerCenterInteractable() {
+    const centerDef = this.interactables.raycastCenter();
+    if (centerDef) {
+      const dist = Math.hypot(
+        this.group.position.x - centerDef.position.x,
+        this.group.position.z - centerDef.position.z
+      );
+      if (dist <= centerDef.radius + 0.8) {
+        this.interactables.trigger(centerDef);
+      }
+    }
+  }
+
   toggleCameraMode() {
     this.cameraMode = this.cameraMode === 'isometric' ? 'fps' : 'isometric';
     this.group.visible = this.cameraMode !== 'fps';
     this.clickTarget = null;
     this.pendingInteractable = null;
     this.clickMarker.visible = false;
+    this._fpsDragLook.active = false;
 
     if (this.cameraMode === 'fps') {
       this.fpsLook.yaw = this.group.rotation.y + Math.PI;
       this.fpsLook.pitch = -0.04;
-      this.domElement.requestPointerLock?.();
+      this._requestPointerLockSafe();
     } else if (document.pointerLockElement === this.domElement) {
       document.exitPointerLock?.();
     }
@@ -780,9 +850,9 @@ export class PlayerController {
     let moveZ = 0;
 
     if (this.cameraMode === 'fps') {
-      // Camera-relative FPS WASD movement + optional Arrow-key look
-      let fwd = 0;
-      let strafe = 0;
+      // Camera-relative FPS WASD movement + virtual touch pad + optional Arrow-key look
+      let fwd = this.virtualMove.y;
+      let strafe = this.virtualMove.x;
       if (this.keys.has('w') || this.keys.has('arrowup')) fwd += 1;
       if (this.keys.has('s') || this.keys.has('arrowdown')) fwd -= 1;
       if (this.keys.has('a')) strafe -= 1;
@@ -795,15 +865,19 @@ export class PlayerController {
       moveX = -sinY * fwd + cosY * strafe;
       moveZ = -cosY * fwd - sinY * strafe;
     } else {
-      // Isometric-friendly screen-aligned WASD mapped to XZ plane
+      // Isometric-friendly screen-aligned WASD + virtual touch pad mapped to XZ plane
       if (this.keys.has('w') || this.keys.has('arrowup')) { moveX -= 1; moveZ -= 1; }
       if (this.keys.has('s') || this.keys.has('arrowdown')) { moveX += 1; moveZ += 1; }
       if (this.keys.has('a') || this.keys.has('arrowleft')) { moveX -= 1; moveZ += 1; }
       if (this.keys.has('d') || this.keys.has('arrowright')) { moveX += 1; moveZ -= 1; }
+      if (this.virtualMove.x !== 0 || this.virtualMove.y !== 0) {
+        moveX += this.virtualMove.x - this.virtualMove.y;
+        moveZ += -this.virtualMove.x - this.virtualMove.y;
+      }
     }
 
     let isMoving = false;
-    const isSprinting = this.keys.has('shift');
+    const isSprinting = this.keys.has('shift') || this.virtualMove.sprint;
     const speed = isSprinting ? this.sprintSpeed : this.walkSpeed;
 
     if (moveX !== 0 || moveZ !== 0) {

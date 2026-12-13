@@ -1,6 +1,8 @@
 /* Coding Sprint & Live Bug Hotfix Minigame UI */
 .minigame-window {
   width: min(680px, 95vw);
+  max-height: 90dvh;
+  overflow-y: auto;
   background: #0b1120;
   border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: 16px;
@@ -17,6 +19,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -54,11 +58,12 @@
   border-radius: 12px;
   padding: 16px;
   font-family: var(--font-mono);
-  font-size: 0.94rem;
+  font-size: clamp(0.78rem, 2.2vw, 0.94rem);
   line-height: 1.65;
   color: #e2e8f0;
   margin-bottom: 16px;
   white-space: pre-wrap;
+  overflow-x: auto;
 }
 
 .mg-blank {
@@ -137,4 +142,16 @@
 .mg-summary p {
   color: #94a3b8;
   margin-bottom: 16px;
+}
+
+@media (max-width: 560px) {
+  .minigame-window {
+    padding: 14px;
+  }
+  .mg-options-grid {
+    grid-template-columns: 1fr;
+  }
+  .mg-title {
+    font-size: 1rem;
+  }
 }

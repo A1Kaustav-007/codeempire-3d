@@ -338,7 +338,7 @@ function updateHUD() {
 }
 
 function shoot() {
-  if (player.reloading || document.pointerLockElement !== canvas) return;
+  if (player.reloading || (!arenaActive && document.pointerLockElement !== canvas)) return;
   if (player.ammo <= 0) { reload(); return; }
   player.ammo -= 1;
   weaponRecoil = 0.09;
@@ -392,6 +392,22 @@ function reload() {
 
 // Input & Pointer Lock
 const overlay = document.getElementById('start-overlay');
+let arenaActive = false;
+let wasPointerLocked = false;
+const virtualFpsDirs = new Set();
+const dragLook = { active: false, moved: false, pointerId: null, lastX: 0, lastY: 0 };
+
+function requestPointerLockSafe() {
+  try {
+    const res = canvas.requestPointerLock?.();
+    if (res && typeof res.catch === 'function') {
+      res.catch(() => {});
+    }
+  } catch {
+    // Pointer lock unsupported or blocked; drag-to-look fallback remains active
+  }
+}
+
 document.getElementById('btn-start-fps').addEventListener('click', () => {
   if (player.hp <= 0) {
     for (const e of enemies) scene.remove(e.rig.root);
@@ -404,17 +420,32 @@ document.getElementById('btn-start-fps').addEventListener('click', () => {
     spawnWave(1);
     updateHUD();
   }
-  canvas.requestPointerLock?.();
+  arenaActive = true;
+  overlay.classList.add('hidden');
+  requestPointerLockSafe();
 });
 document.getElementById('btn-daynight').addEventListener('click', () => {
   hourFloat = hourFloat >= 18 || hourFloat < 6 ? 10.5 : 22.0;
   updateDayNight(hourFloat);
 });
 document.addEventListener('pointerlockchange', () => {
-  overlay.classList.toggle('hidden', document.pointerLockElement === canvas);
+  if (document.pointerLockElement === canvas) {
+    wasPointerLocked = true;
+    arenaActive = true;
+    overlay.classList.add('hidden');
+  } else if (wasPointerLocked) {
+    wasPointerLocked = false;
+    arenaActive = false;
+    overlay.classList.remove('hidden');
+  }
 });
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
+  if (k === 'escape' && arenaActive && document.pointerLockElement !== canvas) {
+    arenaActive = false;
+    overlay.classList.remove('hidden');
+    return;
+  }
   keys.add(k);
   if (k === 'r') reload();
   if (k === 'f') { flashlightOn = !flashlightOn; flashlight.intensity = flashlightOn ? 4.2 : 0; }
@@ -427,11 +458,79 @@ window.addEventListener('mousemove', (e) => {
   player.yaw -= e.movementX * 0.0022;
   player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch - e.movementY * 0.002));
 });
-window.addEventListener('mousedown', (e) => { if (e.button === 0) shoot(); });
+canvas.addEventListener('pointerdown', (e) => {
+  if (!arenaActive || document.pointerLockElement === canvas) return;
+  dragLook.active = true;
+  dragLook.moved = false;
+  dragLook.pointerId = e.pointerId;
+  dragLook.lastX = e.clientX;
+  dragLook.lastY = e.clientY;
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragLook.active || dragLook.pointerId !== e.pointerId || document.pointerLockElement === canvas) return;
+  const dx = e.clientX - dragLook.lastX;
+  const dy = e.clientY - dragLook.lastY;
+  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+    dragLook.moved = true;
+  }
+  dragLook.lastX = e.clientX;
+  dragLook.lastY = e.clientY;
+  player.yaw -= dx * 0.0045;
+  player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch - dy * 0.004));
+});
+const endFpsDrag = (e) => {
+  if (dragLook.active && dragLook.pointerId === e.pointerId) {
+    const wasClick = !dragLook.moved;
+    dragLook.active = false;
+    dragLook.pointerId = null;
+    if (wasClick && arenaActive && document.pointerLockElement !== canvas) {
+      if (e.pointerType !== 'touch') {
+        requestPointerLockSafe();
+      }
+      shoot();
+    }
+  }
+};
+canvas.addEventListener('pointerup', endFpsDrag);
+canvas.addEventListener('pointercancel', endFpsDrag);
+canvas.addEventListener('mousedown', (e) => {
+  if (e.button === 0 && document.pointerLockElement === canvas) shoot();
+});
+
+// Touch FPS Controls
+document.querySelectorAll('[data-fps-move]').forEach((btn) => {
+  const dir = btn.getAttribute('data-fps-move');
+  const down = (e) => { e.preventDefault(); virtualFpsDirs.add(dir); btn.classList.add('active'); };
+  const up = () => { virtualFpsDirs.delete(dir); btn.classList.remove('active'); };
+  btn.addEventListener('pointerdown', down);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointercancel', up);
+  btn.addEventListener('pointerleave', up);
+});
+document.getElementById('btn-fps-jump')?.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (player.onGround) { player.velY = 6.8; player.onGround = false; }
+});
+document.getElementById('btn-fps-reload')?.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  reload();
+});
+document.getElementById('btn-fps-light')?.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  flashlightOn = !flashlightOn;
+  flashlight.intensity = flashlightOn ? 4.2 : 0;
+});
+document.getElementById('btn-fps-shoot')?.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  shoot();
+});
+
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(w, h);
 });
 
 function collides(x, z, r = 0.48) {
@@ -461,12 +560,12 @@ function loop(now) {
     if (c.group.position.x > 65) c.group.position.x = -65;
   }
 
-  if (document.pointerLockElement === canvas && player.hp > 0) {
+  if ((arenaActive || document.pointerLockElement === canvas) && player.hp > 0) {
     let fwd = 0; let strafe = 0;
-    if (keys.has('w')) fwd += 1;
-    if (keys.has('s')) fwd -= 1;
-    if (keys.has('a')) strafe -= 1;
-    if (keys.has('d')) strafe += 1;
+    if (keys.has('w') || virtualFpsDirs.has('up')) fwd += 1;
+    if (keys.has('s') || virtualFpsDirs.has('down')) fwd -= 1;
+    if (keys.has('a') || virtualFpsDirs.has('left')) strafe -= 1;
+    if (keys.has('d') || virtualFpsDirs.has('right')) strafe += 1;
     const speed = keys.has('shift') ? 10.5 : 7.0;
     const sy = Math.sin(player.yaw); const cy = Math.cos(player.yaw);
     let mx = -sy * fwd + cy * strafe;
@@ -509,9 +608,10 @@ function loop(now) {
           player.hp -= 10;
           updateHUD();
           if (player.hp <= 0) {
+            arenaActive = false;
             document.exitPointerLock?.();
             document.getElementById('overlay-title').textContent = 'Game Over';
-            document.getElementById('overlay-desc').textContent = `Final Score: ${score} (Reached Wave ${wave}). Reload page to play again.`;
+            document.getElementById('overlay-desc').textContent = `Final Score: ${score} (Reached Wave ${wave}). Click below to play again.`;
             overlay.classList.remove('hidden');
           }
         }

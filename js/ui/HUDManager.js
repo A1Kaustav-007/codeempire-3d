@@ -17,7 +17,96 @@ export class HUDManager {
     this.toastContainer = document.getElementById('toast-container');
 
     this._bindEvents();
+    this._setupResponsiveLayout();
     this.render();
+  }
+
+  _setupResponsiveLayout() {
+    const hudTop = document.getElementById('hud-top');
+    const updateOffset = () => {
+      if (!hudTop) return;
+      const rect = hudTop.getBoundingClientRect();
+      document.documentElement.style.setProperty('--hud-top-offset', `${Math.ceil(rect.bottom)}px`);
+    };
+    updateOffset();
+    window.addEventListener('resize', updateOffset);
+    if (typeof ResizeObserver !== 'undefined' && hudTop) {
+      this._hudObserver = new ResizeObserver(updateOffset);
+      this._hudObserver.observe(hudTop);
+    }
+
+    const questPanel = document.getElementById('hud-quest-panel');
+    const toggleQuestBtn = document.getElementById('btn-toggle-quest');
+    toggleQuestBtn?.addEventListener('click', () => {
+      if (!questPanel) return;
+      const collapsed = questPanel.classList.toggle('collapsed');
+      toggleQuestBtn.textContent = collapsed ? '+' : '−';
+      toggleQuestBtn.setAttribute('aria-expanded', String(!collapsed));
+    });
+
+    document.getElementById('interaction-prompt')?.addEventListener('click', () => {
+      EventBus.emit('interaction:trigger_active');
+    });
+
+    this._bindTouchControls();
+  }
+
+  _bindTouchControls() {
+    const touchRoot = document.getElementById('touch-controls');
+    if (!touchRoot) return;
+
+    const heldDirs = new Set();
+    let sprintActive = false;
+
+    const emitMove = () => {
+      let x = 0;
+      let y = 0;
+      if (heldDirs.has('left')) x -= 1;
+      if (heldDirs.has('right')) x += 1;
+      if (heldDirs.has('up')) y += 1;
+      if (heldDirs.has('down')) y -= 1;
+      EventBus.emit('input:virtual_move', { x, y, sprint: sprintActive });
+    };
+
+    touchRoot.querySelectorAll('[data-move]').forEach((btn) => {
+      const dir = btn.getAttribute('data-move');
+      const press = (e) => {
+        e.preventDefault();
+        heldDirs.add(dir);
+        btn.classList.add('active');
+        emitMove();
+      };
+      const release = () => {
+        if (!heldDirs.has(dir)) return;
+        heldDirs.delete(dir);
+        btn.classList.remove('active');
+        emitMove();
+      };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('pointerleave', release);
+    });
+
+    const sprintBtn = document.getElementById('btn-touch-sprint');
+    sprintBtn?.addEventListener('click', () => {
+      sprintActive = !sprintActive;
+      sprintBtn.classList.toggle('active', sprintActive);
+      sprintBtn.setAttribute('aria-pressed', String(sprintActive));
+      emitMove();
+    });
+
+    document.getElementById('btn-touch-interact')?.addEventListener('click', () => {
+      EventBus.emit('interaction:trigger_active');
+    });
+
+    EventBus.on('ui:modal_state', ({ open }) => {
+      if (open && heldDirs.size > 0) {
+        heldDirs.clear();
+        touchRoot.querySelectorAll('[data-move]').forEach((b) => b.classList.remove('active'));
+        emitMove();
+      }
+    });
   }
 
   _bindEvents() {
@@ -617,7 +706,7 @@ export class HUDManager {
           <button class="btn btn-ghost" data-close-modal>Decline</button>
         </div>
         <p class="os-subtitle" style="margin-bottom:14px;">${data.description}</p>
-        <div style="display:flex;gap:10px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button id="btn-scope-accept" class="btn btn-success">Accept (+40% Pay / +30% Work)</button>
           <button class="btn btn-ghost" data-close-modal>Stick to Original Scope</button>
         </div>
@@ -638,7 +727,7 @@ export class HUDManager {
           <span class="world-modal-title">${data.title}</span>
         </div>
         <p class="os-subtitle" style="margin-bottom:14px;">${data.description}</p>
-        <div style="display:flex;gap:10px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button id="btn-poach-pay" class="btn btn-primary">Pay ${GameState.formatMoney(400)} Retention Bonus</button>
           <button id="btn-poach-decline" class="btn btn-danger">Let Them Leave</button>
         </div>
@@ -674,7 +763,7 @@ export class HUDManager {
       <div style="margin-top:8px;">
         <button id="btn-import-save" class="btn btn-success">Import Save JSON</button>
       </div>
-      <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.2);font-size:0.8rem;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;">
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.2);font-size:0.8rem;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
         <span>Created by <strong style="color:#facc15;">Kaustav Bhattacharya</strong></span>
         <span style="color:#94a3b8;">&copy; 2026 All Rights Reserved</span>
       </div>

@@ -49,6 +49,13 @@ export class Interactables {
 
     this.domElement.addEventListener('pointermove', this._onPointerMove);
     window.addEventListener('keydown', this._onKeyDown);
+
+    EventBus.on('interaction:trigger_active', () => {
+      if (GameState.get().runtime.uiModalOpen) return;
+      if (this.activeClosest) {
+        this.trigger(this.activeClosest);
+      }
+    });
   }
 
   _checkHover() {

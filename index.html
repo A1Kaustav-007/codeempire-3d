@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="author" content="Kaustav Bhattacharya" />
   <title>CodeEmpire 3D — Tech Startup &amp; Life Tycoon</title>
 
@@ -130,19 +130,24 @@
   <aside id="hud-quest-panel" class="hud-quest-panel">
     <div class="quest-header">
       <span class="quest-tag">ACTIVE OBJECTIVE</span>
-      <span id="hud-buff-badge" class="buff-badge hidden">CAFE +25%</span>
+      <div class="quest-header-actions">
+        <span id="hud-buff-badge" class="buff-badge hidden">CAFE +25%</span>
+        <button id="btn-toggle-quest" class="quest-collapse-btn" type="button" aria-expanded="true" title="Minimize / Expand Objective">−</button>
+      </div>
     </div>
-    <h3 id="hud-quest-title" class="quest-title">Getting Started</h3>
-    <p id="hud-quest-desc" class="quest-desc">Walk to your desk and open your laptop.</p>
-    <div id="hud-quest-progress" class="quest-progress">0 / 1</div>
+    <div id="hud-quest-body" class="quest-body">
+      <h3 id="hud-quest-title" class="quest-title">Getting Started</h3>
+      <p id="hud-quest-desc" class="quest-desc">Walk to your desk and open your laptop.</p>
+      <div id="hud-quest-progress" class="quest-progress">0 / 1</div>
 
-    <div id="hud-active-study" class="mini-status hidden">
-      <span class="mini-status-label">Studying: <strong id="hud-study-name">Modern JS</strong></span>
-      <div class="progress-track"><div id="hud-study-bar" class="progress-fill study-fill" style="width:0%"></div></div>
-    </div>
+      <div id="hud-active-study" class="mini-status hidden">
+        <span class="mini-status-label">Studying: <strong id="hud-study-name">Modern JS</strong></span>
+        <div class="progress-track"><div id="hud-study-bar" class="progress-fill study-fill" style="width:0%"></div></div>
+      </div>
 
-    <div id="hud-burnout-badge" class="burnout-badge hidden">
-      BURNOUT: -50% Code Speed &bull; 3x Bug Risk
+      <div id="hud-burnout-badge" class="burnout-badge hidden">
+        BURNOUT: -50% Code Speed &bull; 3x Bug Risk
+      </div>
     </div>
   </aside>
 
@@ -162,9 +167,25 @@
   </div>
 
   <!-- Floating 3D Interaction Prompt -->
-  <div id="interaction-prompt" class="interaction-prompt hidden">
+  <button id="interaction-prompt" class="interaction-prompt hidden" type="button">
     <span class="prompt-key">E</span>
     <span id="interaction-prompt-text" class="prompt-text">Interact</span>
+  </button>
+
+  <!-- Touch / Mobile Controls (auto-shown on touch or narrow screens) -->
+  <div id="touch-controls" class="touch-controls" aria-label="Touch Movement Controls">
+    <div class="touch-dpad">
+      <button type="button" class="touch-btn touch-up" data-move="up" aria-label="Move Forward">&#9650;</button>
+      <div class="touch-dpad-mid">
+        <button type="button" class="touch-btn touch-left" data-move="left" aria-label="Move Left">&#9664;</button>
+        <button type="button" class="touch-btn touch-down" data-move="down" aria-label="Move Backward">&#9660;</button>
+        <button type="button" class="touch-btn touch-right" data-move="right" aria-label="Move Right">&#9654;</button>
+      </div>
+    </div>
+    <div class="touch-actions">
+      <button type="button" id="btn-touch-sprint" class="touch-action-btn" aria-pressed="false">Sprint</button>
+      <button type="button" id="btn-touch-interact" class="touch-action-btn touch-interact-btn">Interact [E]</button>
+    </div>
   </div>
 
   <!-- Toast Notification Stack -->

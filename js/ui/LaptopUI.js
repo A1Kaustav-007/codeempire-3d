@@ -513,7 +513,7 @@ export class LaptopUI {
           <h3>Daily Marketing Ad Spend</h3>
           <p class="os-subtitle">Automatically generates fresh high-tier client leads every day.</p>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${adPresets
             .map(
               (amt) => `
