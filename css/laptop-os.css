@@ -1,0 +1,300 @@
+/* CodeOS Laptop Desktop Overlay */
+.laptop-bezel {
+  width: min(1120px, 96vw);
+  height: min(740px, 90vh);
+  background: linear-gradient(145deg, #1e293b, #0f172a);
+  border: 2px solid #475569;
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+  display: flex;
+}
+
+.laptop-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at top right, #1e293b 0%, #0b1120 65%, #020617 100%);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.os-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  background: rgba(15, 23, 42, 0.85);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.os-topbar-left, .os-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.os-logo {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 0.04em;
+}
+
+.os-pill {
+  font-size: 0.74rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.75);
+  color: #cbd5e1;
+}
+
+.os-pill-accent {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.os-metric {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  padding: 3px 8px;
+  background: rgba(30, 41, 59, 0.8);
+  border-radius: 6px;
+}
+
+.os-close-btn {
+  background: rgba(244, 63, 94, 0.2);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.os-close-btn:hover {
+  background: rgba(244, 63, 94, 0.35);
+}
+
+.os-app-viewport {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 22px;
+}
+
+.os-dock {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.9);
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.os-dock-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(30, 41, 59, 0.65);
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.os-dock-btn:hover {
+  background: rgba(51, 65, 85, 0.85);
+  transform: translateY(-1px);
+}
+
+.os-dock-btn.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.dock-icon {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.dock-badge {
+  background: #38bdf8;
+  color: #0f172a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.dock-badge-danger {
+  background: #f43f5e;
+  color: #fff;
+}
+
+/* App Layout Helpers */
+.os-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.os-section-header h2 {
+  font-size: 1.25rem;
+}
+
+.os-subtitle {
+  font-size: 0.84rem;
+  color: #94a3b8;
+}
+
+.os-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.os-card {
+  background: rgba(30, 41, 59, 0.62);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.os-card.urgent {
+  border-color: #f43f5e;
+  background: rgba(136, 19, 55, 0.28);
+}
+
+.os-card.locked {
+  opacity: 0.6;
+}
+
+.os-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.os-card-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.os-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+.os-tag-green {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.os-tag-amber {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.os-tag-red {
+  background: rgba(244, 63, 94, 0.25);
+  color: #fda4af;
+}
+
+.os-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.os-skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skill-chip {
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.skill-chip.met {
+  border-color: rgba(16, 185, 129, 0.6);
+  color: #6ee7b7;
+}
+
+.skill-chip.missing {
+  border-color: rgba(244, 63, 94, 0.6);
+  color: #fda4af;
+}
+
+/* Skill Tree Branches */
+.skill-branch {
+  margin-bottom: 18px;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.skill-branch-title {
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+  margin-bottom: 10px;
+}
+
+.skill-chain {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.os-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.os-divider {
+  height: 1px;
+  background: rgba(148, 163, 184, 0.18);
+  margin: 16px 0;
+}
+
+.os-empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #94a3b8;
+  background: rgba(15, 23, 42, 0.45);
+  border-radius: 12px;
+  border: 1px dashed rgba(148, 163, 184, 0.25);
+}

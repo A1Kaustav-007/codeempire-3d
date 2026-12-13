@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Kaustav Bhattacharya" />
+  <title>CodeEmpire 3D — Tech Startup &amp; Life Tycoon</title>
+
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/laptop-os.css" />
+  <link rel="stylesheet" href="css/minigames.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Burnout Visual Vignette -->
+  <div id="burnout-vignette" class="burnout-vignette hidden" aria-hidden="true"></div>
+
+  <!-- Top HUD Bar -->
+  <header id="hud-top" class="hud-top">
+    <div class="hud-brand">
+      <span class="brand-dot"></span>
+      <div class="brand-text">
+        <span id="hud-company-name" class="company-name">Freelance Bedroom</span>
+        <span id="hud-career-tier" class="career-tier">Bedroom Freelancer</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill stat-cash" title="Available Cash">
+        <span class="stat-label">CASH</span>
+        <span id="hud-cash" class="stat-value">₹40,000</span>
+      </div>
+
+      <div class="stat-pill stat-level" title="Level &amp; Experience">
+        <div class="stat-row">
+          <span id="hud-level" class="stat-label">LVL 1</span>
+          <span id="hud-xp-text" class="stat-sub">0 / 100 XP</span>
+        </div>
+        <div class="progress-track">
+          <div id="hud-xp-bar" class="progress-fill xp-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="stat-pill stat-rep" title="Client Reputation">
+        <div class="stat-row">
+          <span class="stat-label">REP</span>
+          <span id="hud-rep-text" class="stat-sub">50%</span>
+        </div>
+        <div class="progress-track">
+          <div id="hud-rep-bar" class="progress-fill rep-fill" style="width: 50%"></div>
+        </div>
+      </div>
+
+      <div class="stat-pill stat-energy" title="Energy (Below 20% = Burnout)">
+        <div class="stat-row">
+          <span class="stat-label">ENERGY</span>
+          <span id="hud-energy-text" class="stat-sub">100%</span>
+        </div>
+        <div class="progress-track">
+          <div id="hud-energy-bar" class="progress-fill energy-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="stat-pill stat-hunger" title="Hunger (Buy groceries &amp; cook in your kitchen!)">
+        <div class="stat-row">
+          <span class="stat-label">HUNGER</span>
+          <span id="hud-hunger-text" class="stat-sub">100%</span>
+        </div>
+        <div class="progress-track">
+          <div id="hud-hunger-bar" class="progress-fill hunger-fill" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-clock-group">
+      <div class="clock-display">
+        <span id="hud-day" class="clock-day">Day 1</span>
+        <span id="hud-time" class="clock-time">09:00</span>
+      </div>
+      <div class="speed-controls" role="group" aria-label="Simulation Speed">
+        <button id="btn-speed-pause" class="speed-btn" data-speed="0" title="Pause Simulation">II</button>
+        <button id="btn-speed-1x" class="speed-btn active" data-speed="1" title="Play Normal Speed (1s = 2m)">&#9654; 1x</button>
+        <button id="btn-speed-2x" class="speed-btn" data-speed="2" title="Fast Speed (1s = 4m)">2x</button>
+      </div>
+      <span id="hud-fps" class="fps-pill" title="Render Frame Rate">60 FPS</span>
+      <button id="btn-camera-mode" class="hud-action-btn" title="Toggle First-Person / Isometric View (V)">
+        View [V]
+      </button>
+      <button id="btn-flashlight" class="hud-action-btn" title="Toggle Flashlight (F)">
+        Light [F]
+      </button>
+      <a href="fps-arena/index.html" class="hud-action-btn hud-fps-link" title="Launch Standalone 3D FPS Shooter">
+        FPS Arena
+      </a>
+      <button id="btn-portable-laptop" class="hud-action-btn hidden" title="Open Portable Laptop (L)">
+        Laptop [L]
+      </button>
+      <button id="btn-system-menu" class="hud-action-btn" title="Save / Load / Settings">
+        Menu
+      </button>
+    </div>
+  </header>
+
+  <!-- First-Person Crosshair -->
+  <div id="fps-crosshair" class="fps-crosshair hidden" aria-hidden="true"></div>
+
+  <!-- Urgent Critical Bug Alert Banner -->
+  <div id="bug-alert-banner" class="bug-alert-banner hidden" role="alert">
+    <div class="bug-alert-icon">!</div>
+    <div class="bug-alert-content">
+      <strong id="bug-alert-title">CRITICAL SERVER OUTAGE</strong>
+      <span id="bug-alert-detail">Project experiencing critical downtime!</span>
+    </div>
+    <div id="bug-alert-timer" class="bug-alert-timer">02:00</div>
+    <button id="btn-bug-alert-open" class="bug-alert-btn">Inspect</button>
+  </div>
+
+  <!-- Active Quest & Status Buff Tracker (Left Sidebar) -->
+  <aside id="hud-quest-panel" class="hud-quest-panel">
+    <div class="quest-header">
+      <span class="quest-tag">ACTIVE OBJECTIVE</span>
+      <span id="hud-buff-badge" class="buff-badge hidden">CAFE +25%</span>
+    </div>
+    <h3 id="hud-quest-title" class="quest-title">Getting Started</h3>
+    <p id="hud-quest-desc" class="quest-desc">Walk to your desk and open your laptop.</p>
+    <div id="hud-quest-progress" class="quest-progress">0 / 1</div>
+
+    <div id="hud-active-study" class="mini-status hidden">
+      <span class="mini-status-label">Studying: <strong id="hud-study-name">Modern JS</strong></span>
+      <div class="progress-track"><div id="hud-study-bar" class="progress-fill study-fill" style="width:0%"></div></div>
+    </div>
+
+    <div id="hud-burnout-badge" class="burnout-badge hidden">
+      BURNOUT: -50% Code Speed &bull; 3x Bug Risk
+    </div>
+  </aside>
+
+  <!-- Controls Hint (Bottom Left) -->
+  <div id="hud-controls-hint" class="hud-controls-hint">
+    <span><kbd>WASD</kbd> Move</span>
+    <span><kbd>Shift</kbd> Sprint</span>
+    <span><kbd>V</kbd> 1st Person</span>
+    <span><kbd>F</kbd> Flashlight</span>
+    <span><kbd>E</kbd> Interact</span>
+  </div>
+
+  <!-- World Location & Creator Attribution (Bottom Right) -->
+  <div class="hud-bottom-right">
+    <div id="hud-creator-badge" class="hud-creator-badge">Created by Kaustav Bhattacharya</div>
+    <div id="hud-zone-badge" class="hud-zone-badge">Starting Apartment</div>
+  </div>
+
+  <!-- Floating 3D Interaction Prompt -->
+  <div id="interaction-prompt" class="interaction-prompt hidden">
+    <span class="prompt-key">E</span>
+    <span id="interaction-prompt-text" class="prompt-text">Interact</span>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Laptop OS Overlay Modal -->
+  <div id="laptop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="CodeOS Desktop">
+    <div class="laptop-bezel">
+      <div class="laptop-screen">
+        <!-- OS Top Bar -->
+        <div class="os-topbar">
+          <div class="os-topbar-left">
+            <span class="os-logo">CodeOS v3.2</span>
+            <span id="os-location-pill" class="os-pill">Apartment Workstation</span>
+            <span id="os-pc-tier-pill" class="os-pill os-pill-accent">PC Tier 1</span>
+            <span class="os-pill">Created by Kaustav Bhattacharya</span>
+          </div>
+          <div class="os-topbar-right">
+            <span id="os-cash-display" class="os-metric">₹40,000</span>
+            <span id="os-energy-display" class="os-metric">100% Energy</span>
+            <button id="btn-close-laptop" class="os-close-btn" title="Close Laptop (Esc)">Power Off [Esc]</button>
+          </div>
+        </div>
+
+        <!-- OS Main Workspace -->
+        <div id="os-app-viewport" class="os-app-viewport">
+          <!-- Rendered dynamically by LaptopUI.js -->
+        </div>
+
+        <!-- OS Bottom Taskbar / Dock -->
+        <nav class="os-dock" aria-label="Laptop Applications">
+          <button class="os-dock-btn active" data-app="jobs">
+            <span class="dock-icon">{ }</span>
+            <span class="dock-label">Job Board</span>
+          </button>
+          <button class="os-dock-btn" data-app="skills">
+            <span class="dock-icon">&lt;/&gt;</span>
+            <span class="dock-label">Skill Academy</span>
+          </button>
+          <button class="os-dock-btn" data-app="ide">
+            <span class="dock-icon">&gt;_</span>
+            <span class="dock-label">Active IDE</span>
+            <span id="dock-badge-ide" class="dock-badge hidden">0</span>
+          </button>
+          <button class="os-dock-btn" data-app="maintenance">
+            <span class="dock-icon">!</span>
+            <span class="dock-label">Live Ops</span>
+            <span id="dock-badge-bugs" class="dock-badge dock-badge-danger hidden">0</span>
+          </button>
+          <button class="os-dock-btn" data-app="agency">
+            <span class="dock-icon">#</span>
+            <span class="dock-label">Agency &amp; City</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Coding & Hotfix Minigame Modal -->
+  <div id="minigame-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Coding Challenge">
+    <div id="minigame-container" class="minigame-window">
+      <!-- Rendered dynamically by CodingMinigame.js -->
+    </div>
+  </div>
+
+  <!-- World Interaction Modal (Tech Store, City Hall, Office Tower, Dynamic Events, System Menu) -->
+  <div id="world-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="world-modal-card" class="world-modal-card">
+      <!-- Rendered dynamically by HUDManager.js -->
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

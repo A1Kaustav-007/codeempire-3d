@@ -1,0 +1,92 @@
+[
+  {
+    "id": "m1_first_desk",
+    "title": "Boot Up Your Empire",
+    "description": "Walk to your Apartment Desk and press [E] to open CodeOS.",
+    "type": "event",
+    "target": "laptop_opened",
+    "goal": 1,
+    "rewardCash": 100,
+    "rewardXp": 30
+  },
+  {
+    "id": "m2_first_contract",
+    "title": "First Paid Gig",
+    "description": "Accept and complete 1 freelance project from the Job Board.",
+    "type": "stat",
+    "target": "projectsCompleted",
+    "goal": 1,
+    "rewardCash": 250,
+    "rewardXp": 80
+  },
+  {
+    "id": "m3_learn_js",
+    "title": "Level Up Your Stack",
+    "description": "Enroll in and finish learning Modern JavaScript in Skill Academy.",
+    "type": "skill",
+    "target": "modern_js",
+    "goal": 1,
+    "rewardCash": 200,
+    "rewardXp": 100
+  },
+  {
+    "id": "m4_cyber_cafe",
+    "title": "Caffeine & Code",
+    "description": "Visit the 24/7 Cyber Cafe down the street and code from its terminal.",
+    "type": "event",
+    "target": "coded_at_cafe",
+    "goal": 1,
+    "rewardCash": 350,
+    "rewardXp": 120
+  },
+  {
+    "id": "m5_hardware_upgrade",
+    "title": "Gear Up at Tech Store",
+    "description": "Visit the Tech Store and purchase a PC Upgrade or Portable Laptop.",
+    "type": "event",
+    "target": "tech_purchase",
+    "goal": 1,
+    "rewardCash": 400,
+    "rewardXp": 150
+  },
+  {
+    "id": "m6_pro_retainer",
+    "title": "Recurring Revenue",
+    "description": "Complete 4 total projects and hold at least 1 active Maintenance Retainer.",
+    "type": "stat",
+    "target": "projectsCompleted",
+    "goal": 4,
+    "rewardCash": 800,
+    "rewardXp": 280
+  },
+  {
+    "id": "m7_register_agency",
+    "title": "Go Official at City Hall",
+    "description": "Reach Level 10 with ₹1,60,000 cash, then register your Agency at City Hall.",
+    "type": "flag",
+    "target": "agencyRegistered",
+    "goal": 1,
+    "rewardCash": 1500,
+    "rewardXp": 500
+  },
+  {
+    "id": "m8_lease_and_hire",
+    "title": "Boss Mode",
+    "description": "Lease the Startup Office at Commercial Tower and hire at least 1 staff member.",
+    "type": "stat",
+    "target": "staffCount",
+    "goal": 1,
+    "rewardCash": 2500,
+    "rewardXp": 800
+  },
+  {
+    "id": "m9_city_tycoon",
+    "title": "Silicon Mayor",
+    "description": "Purchase at least 1 City Real Estate / Infrastructure asset in Agency & City.",
+    "type": "stat",
+    "target": "ownedAssetsCount",
+    "goal": 1,
+    "rewardCash": 10000,
+    "rewardXp": 2000
+  }
+]

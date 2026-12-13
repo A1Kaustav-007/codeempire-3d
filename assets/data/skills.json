@@ -1,0 +1,132 @@
+[
+  {
+    "id": "html_css",
+    "branch": "Frontend",
+    "name": "HTML & CSS",
+    "cost": 0,
+    "studyHours": 0,
+    "prereq": null,
+    "tierUnlocked": 1,
+    "description": "Semantic layouts, Flexbox, Grid, and responsive styling."
+  },
+  {
+    "id": "modern_js",
+    "branch": "Frontend",
+    "name": "Modern JavaScript",
+    "cost": 300,
+    "studyHours": 4,
+    "prereq": "html_css",
+    "tierUnlocked": 1,
+    "description": "ES6+ modules, async/await, DOM APIs, and state architecture."
+  },
+  {
+    "id": "react_vue",
+    "branch": "Frontend",
+    "name": "React & Vue",
+    "cost": 800,
+    "studyHours": 6,
+    "prereq": "modern_js",
+    "tierUnlocked": 2,
+    "description": "Reactive component frameworks for full-stack SaaS dashboards."
+  },
+  {
+    "id": "three_webgl",
+    "branch": "Frontend",
+    "name": "Three.js & WebGL",
+    "cost": 2000,
+    "studyHours": 8,
+    "prereq": "react_vue",
+    "tierUnlocked": 3,
+    "description": "Interactive 3D web experiences, shaders, and product configurators."
+  },
+  {
+    "id": "php_node",
+    "branch": "Backend",
+    "name": "PHP & Node.js",
+    "cost": 500,
+    "studyHours": 5,
+    "prereq": "modern_js",
+    "tierUnlocked": 2,
+    "description": "REST APIs, authentication, and server-side business logic."
+  },
+  {
+    "id": "sql_db",
+    "branch": "Backend",
+    "name": "SQL & Databases",
+    "cost": 1000,
+    "studyHours": 6,
+    "prereq": "php_node",
+    "tierUnlocked": 2,
+    "description": "Relational schemas, indexing, transactions, and query optimization."
+  },
+  {
+    "id": "cloud_devops",
+    "branch": "Backend",
+    "name": "Cloud & DevOps",
+    "cost": 2500,
+    "studyHours": 8,
+    "prereq": "sql_db",
+    "tierUnlocked": 4,
+    "description": "Containers, CI/CD pipelines, auto-scaling, and high-availability infra."
+  },
+  {
+    "id": "cold_pitching",
+    "branch": "Marketing",
+    "name": "Cold Pitching",
+    "cost": 400,
+    "studyHours": 4,
+    "prereq": null,
+    "tierUnlocked": 1,
+    "description": "Increases contract payout rates by +10% through sharper proposals."
+  },
+  {
+    "id": "seo_ads",
+    "branch": "Marketing",
+    "name": "SEO & Paid Ads",
+    "cost": 1200,
+    "studyHours": 6,
+    "prereq": "cold_pitching",
+    "tierUnlocked": 3,
+    "description": "Unlocks agency ad-campaign efficiency and +15% lead quality."
+  },
+  {
+    "id": "enterprise_sales",
+    "branch": "Marketing",
+    "name": "Enterprise Sales",
+    "cost": 3000,
+    "studyHours": 8,
+    "prereq": "seo_ads",
+    "tierUnlocked": 4,
+    "description": "Close multi-year enterprise retainers with +20% payout bonuses."
+  },
+  {
+    "id": "agile_sprints",
+    "branch": "Management",
+    "name": "Agile Sprints",
+    "cost": 1500,
+    "studyHours": 6,
+    "prereq": null,
+    "tierUnlocked": 3,
+    "description": "Boosts team coding velocity by +20% and streamlines task delivery."
+  },
+  {
+    "id": "talent_scouting",
+    "branch": "Management",
+    "name": "Talent Scouting",
+    "cost": 2500,
+    "studyHours": 7,
+    "prereq": "agile_sprints",
+    "tierUnlocked": 4,
+    "description": "Reduces staff hiring cost & salary overhead by 15%."
+  },
+  {
+    "id": "automated_qa",
+    "branch": "Management",
+    "name": "Automated QA",
+    "cost": 4000,
+    "studyHours": 9,
+    "prereq": "talent_scouting",
+    "tierUnlocked": 5,
+    "description": "Cuts production bug probability by 50% across all delivered apps."
+  }
+]
